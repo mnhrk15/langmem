@@ -8,6 +8,11 @@ AZURE_OPENAI_API_KEY=
 AZURE_OPENAI_API_VERSION=2024-06-01
 AZURE_OPENAI_DEPLOYMENT_CHAT=
 AZURE_OPENAI_DEPLOYMENT_EMBED=text-embedding-3-large
+
+# Azure未準備の場合にOpenAI本家へフォールバックするための設定
+OPENAI_API_KEY=
+# 任意（未指定時は gpt-4o-mini）
+OPENAI_MODEL=gpt-4o-mini
 ```
 
 CLI起動例:

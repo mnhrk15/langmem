@@ -7,3 +7,5 @@
 *.pyz
 *.pywz
 *.pyzw
+__pycache__/
+.serena/cache/
