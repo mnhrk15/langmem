@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17  # PostgreSQL 17 + pgvector
+    container_name: langmem-postgres
+    environment:
+      POSTGRES_USER: langmem_user
+      POSTGRES_PASSWORD: langmem_pass
+      POSTGRES_DB: langmem_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langmem_user -d langmem_db"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
