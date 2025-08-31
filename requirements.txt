@@ -1,0 +1,10 @@
+langgraph
+langgraph-checkpoint-postgres
+langmem
+langchain-openai
+openai
+psycopg[binary]
+typer
+rich
+python-dotenv
+
