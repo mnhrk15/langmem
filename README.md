@@ -1,6 +1,6 @@
 ## LangMem 長期記憶ベンチマーク・エージェント
 
-本リポジトリは、LangGraph と LangMem を用いた長期記憶対応エージェントのMVP/検証用プロジェクトです。評価は LongMemEval / LoCoMo を想定し、データは PostgreSQL + pgvector に永続化します。
+本リポジトリは、LangGraph と LangMem を用いた長期記憶対応エージェントのMVP/検証用プロジェクトです。評価は LongMemEval を想定し、データは PostgreSQL + pgvector に永続化します。
 
 ### 1. クイックスタート
 
@@ -153,7 +153,7 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS memory_items_embedding_hnsw
 
 ### 7. ベンチマーク（計画）
 
-- LongMemEval / LoCoMo の評価スイートに対応予定（実行ハーネスはCLI前提）
+- LongMemEval の評価スイートに対応予定（実行ハーネスはCLI前提）
 - 実運用時はスレッドID/ユーザIDの分離を徹底し、結果をJSON保存
 
 ### 8. 参考（一次情報）
