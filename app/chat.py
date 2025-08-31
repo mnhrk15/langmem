@@ -82,6 +82,23 @@ def build_graph(model: AzureChatOpenAI, store: BaseStore, checkpointer: InMemory
     return builder.compile(checkpointer=checkpointer or InMemorySaver(), store=store)
 
 
+def _extract_ai_content(response) -> str:
+    """Agentの戻り値からアシスタントのcontent文字列を取り出す。"""
+    # 直接AIMessageが返るケース
+    if isinstance(response, AIMessage) or getattr(response, "type", "") == "ai":
+        return getattr(response, "content", str(response))
+    # 辞書で {"messages": [...]} が返るケース（create_react_agent典型）
+    if isinstance(response, dict) and response.get("messages"):
+        last = response["messages"][-1]
+        if isinstance(last, AIMessage) or getattr(last, "type", "") == "ai":
+            return getattr(last, "content", str(last))
+        if isinstance(last, dict):
+            return str(last.get("content", last))
+        return getattr(last, "content", str(last))
+    # それ以外は文字列化
+    return str(response)
+
+
 def prepare_messages(state, *, store: BaseStore):
     """Agent実行前に長期記憶を検索してSystemに注入する。"""
     configurable = get_config().get("configurable", {})
@@ -237,7 +254,7 @@ def agent(
                     {"messages": [{"role": "user", "content": text}]},
                     config={"configurable": {"thread_id": "cli-agent", "user_id": user_id}},
                 )
-                console.print(f"assistant: {getattr(response, 'content', response)}")
+                console.print(f"assistant: {_extract_ai_content(response)}")
             return
 
     store = _init_store()
@@ -265,9 +282,7 @@ def agent(
             {"messages": [{"role": "user", "content": text}]},
             config={"configurable": {"thread_id": "cli-agent", "user_id": user_id}},
         )
-        # agent_app.invoke returns AIMessage（想定）
-        if isinstance(response, AIMessage) or getattr(response, "type", "") == "ai":
-            console.print(f"assistant: {getattr(response, 'content', response)}")
+        console.print(f"assistant: {_extract_ai_content(response)}")
 
 
 if __name__ == "__main__":
