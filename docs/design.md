@@ -24,7 +24,7 @@
 ### 3. コンポーネント設計
 
 3.1 CLI アプリケーション
-- コマンド例: `python -m app.chat`（対話開始）、`python -m app.bench --suite longmemeval`（ベンチ実行）
+- コマンド例: `python -m app.chat run`（対話開始）、`python -m app.bench run --suite longmemeval`（ベンチ実行）
 - 環境変数で Azure OpenAI/DB を設定
 
 3.2 エージェント（LangGraph + LangMem）
@@ -91,11 +91,11 @@
 - DB 監視: 接続/レプリカ（該当時）/pgvector 索引統計、`pg_stat_statements` による重いクエリ検出
 - ベクトル検索メトリクス: recall/latency（HNSW `ef_search`、IVF `probes` の調整に反映）
 
-### 8. ベンチマーク計画（LongMemEval）
+### 8. ベンチマーク（LongMemEval）
 
 - LongMemEval: 情報抽出、マルチセッション推論、時系列推論、知識更新、棄権の各能力を評価（要件定義書の評価観点と整合）
 - 実装方針:
-  - ベンチハーネス: CLI からベンチスイート指定、入出力は JSON で保存（スコア・エラー含む）
+  - ベンチハーネス: CLI からベンチスイート指定、入出力は JSON/JSONL に対応（スコア・エラー含むJSON出力）
   - 事前準備: データ取得/前処理・ライセンス遵守
   - 実行: スレッド分離（`thread_id`）とユーザ分離（`{user_id}` 名前空間）を保証
   - 指標: 精度（LongMemEval/LoCoMo スコア）、継続性（スレッド跨ぎ正答率）、性能（レイテンシ）

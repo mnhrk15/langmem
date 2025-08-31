@@ -151,10 +151,40 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS memory_items_embedding_hnsw
   - `docs/langgraph_api.md`（チェックポインタ/ストア、Cloud/SDK概要）
   - `docs/langmem_api.md`（メモリツール/マネージャ）
 
-### 7. ベンチマーク（計画）
+### 7. ベンチマーク（LongMemEval）
 
-- LongMemEval の評価スイートに対応予定（実行ハーネスはCLI前提）
-- 実運用時はスレッドID/ユーザIDの分離を徹底し、結果をJSON保存
+- 本リポジトリは LongMemEval 互換のベンチ実行ハーネス（CLI）を提供します。
+- 実運用時はスレッドID/ユーザIDの分離を徹底し、結果をJSON保存します。
+
+実行例:
+
+```bash
+# 事前準備
+docker compose up -d                        # 任意: Postgres + pgvector
+source .venv/bin/activate                   # 任意: Python venv
+export OPENAI_API_KEY=...                   # Azure未設定時のフォールバック用
+export AZURE_OPENAI_*=...                   # 任意: Azureを使う場合
+
+# 実行（JSONL/JSONをサポート）
+python -m app.bench run \
+  --suite longmemeval \
+  --data-file path/to/data.jsonl \
+  --limit 100 \
+  --output bench_results.json \
+  --env-file .env \
+  --match substring \
+  --pg-setup
+```
+
+データフォーマット（例）:
+
+```json
+{"id": 1, "input": "ユーザの好みは？", "expected": "青"}
+{"id": "ex1", "messages": [{"role": "user", "content": "..."}], "answer": "...", "thread_id": "t-1"}
+```
+
+注意:
+- InMemoryStore の semantic search は埋め込み生成（`text-embedding-3-large` 1536次元）に依存します。Azure のみ設定の場合でも、InMemory での検索には `OPENAI_API_KEY` が必要になる場合があります。安全のため `.env` に両方を設定するか、PostgresStore を利用してください。
 
 ### 8. 参考（一次情報）
 
